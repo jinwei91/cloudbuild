@@ -28,25 +28,18 @@ find ./feeds/luci/collections/ -type f -name "Makefile" -exec sed -i "s/luci-the
 DTS_PATH="./target/linux/qualcommax/dts/"
 find $DTS_PATH -type f ! -iname '*nowifi*' -exec sed -i 's/ipq\(6018\|8074\).dtsi/ipq\1-nowifi.dtsi/g' {} +
 
-# [已退役 12-03] sing-box fork pin — 上游 v1.14.5+ 已含 X25519MLKEM768 修复
-# (upstream commit 39501357, stable v1.14.7 2026-12-01; #4520 修复已合入主线)
-# # fix: https://github.com/SagerNet/sing-box/issues/4520
-# SB_DIR="$(find feeds -maxdepth 5 -type d -path '*/net/sing-box' | head -n1)"
-# FORK_SHA=dfd19d104fd1dbed9428694e166bf79283c73686
-# if [ -n "$SB_DIR" ] && [ -f "$SB_DIR/Makefile" ]; then
-#   sed -i '/^PKG_BUILD_DIR:=/d' "$SB_DIR/Makefile"
-#   sed -i \
-#     -e "s|^PKG_SOURCE:=.*|PKG_SOURCE:=sing-box-$FORK_SHA.tar.gz|" \
-#     -e "s|^PKG_SOURCE_URL:=.*|PKG_SOURCE_URL:=https://codeload.github.com/iskhakovt/sing-box/tar.gz/$FORK_SHA?|" \
-#     -e "s|^PKG_HASH:=.*|PKG_HASH:=fe49aa96ee214b3911a44fc5a6d6c5d180008b38f86fbfabb6692dbb8e8b2fd1|" \
-#     -e "s|^PKG_RELEASE:=.*|PKG_RELEASE:=2|" \
-#     -e "/^PKG_HASH:=/a PKG_BUILD_DIR:=\$(BUILD_DIR)/sing-box-$FORK_SHA" \
-#     "$SB_DIR/Makefile"
-#   for k in "PKG_SOURCE:=sing-box-$FORK_SHA.tar.gz" "PKG_HASH:=fe49aa96" "PKG_BUILD_DIR:=."; do
-#     grep -q "^$k" "$SB_DIR/Makefile" || { echo "::error::sing-box source rewrite failed: $k"; exit 1; }
-#   done
-#   echo "sing-box source -> iskhakovt/sing-box@$FORK_SHA"
-# else
-#   echo "::error::feeds/packages/net/sing-box not found"
-#   exit 1
-# fi
+# sing-box: pin PKG_VERSION to upstream v1.14.7 (feeds/packages still pins 1.14.3,
+# which lacks the X25519MLKEM768 REALITY fix; v1.14.5+ includes it — #4520)
+SB_DIR="$(find feeds -maxdepth 5 -type d -path '*/net/sing-box' | head -n1)"
+if [ -n "$SB_DIR" ] && [ -f "$SB_DIR/Makefile" ]; then
+  sed -i \
+    -e "s|^PKG_VERSION:=.*|PKG_VERSION:=1.14.7|" \
+    -e "s|^PKG_RELEASE:=.*|PKG_RELEASE:=1|" \
+    -e "s|^PKG_HASH:=.*|PKG_HASH:=f8f226d3facdb90f93e6b1d5a134e5cdb495a201e92a35a5e30386c4eadd12be|" \
+    "$SB_DIR/Makefile"
+  grep -q "^PKG_VERSION:=1.14.7" "$SB_DIR/Makefile" || { echo "::error::sing-box version pin failed"; exit 1; }
+  echo "sing-box pinned to upstream v1.14.7 (includes the X25519MLKEM768 REALITY fix)"
+else
+  echo "::error::feeds/packages/net/sing-box not found"
+  exit 1
+fi
