@@ -28,18 +28,19 @@ find ./feeds/luci/collections/ -type f -name "Makefile" -exec sed -i "s/luci-the
 DTS_PATH="./target/linux/qualcommax/dts/"
 find $DTS_PATH -type f ! -iname '*nowifi*' -exec sed -i 's/ipq\(6018\|8074\).dtsi/ipq\1-nowifi.dtsi/g' {} +
 
-# [暂禁 12-03，owner 复核 sing-box 源码后再启用] v1.14.7 pin（feeds 仍 1.14.3）
-# # which lacks the X25519MLKEM768 REALITY fix; v1.14.5+ includes it — #4520)
-# SB_DIR="$(find feeds -maxdepth 5 -type d -path '*/net/sing-box' | head -n1)"
-# if [ -n "$SB_DIR" ] && [ -f "$SB_DIR/Makefile" ]; then
-#   sed -i \
-#     -e "s|^PKG_VERSION:=.*|PKG_VERSION:=1.14.7|" \
-#     -e "s|^PKG_RELEASE:=.*|PKG_RELEASE:=1|" \
-#     -e "s|^PKG_HASH:=.*|PKG_HASH:=f8f226d3facdb90f93e6b1d5a134e5cdb495a201e92a35a5e30386c4eadd12be|" \
-#     "$SB_DIR/Makefile"
-#   grep -q "^PKG_VERSION:=1.14.7" "$SB_DIR/Makefile" || { echo "::error::sing-box version pin failed"; exit 1; }
-#   echo "sing-box pinned to upstream v1.14.7 (includes the X25519MLKEM768 REALITY fix)"
-# else
-#   echo "::error::feeds/packages/net/sing-box not found"
-#   exit 1
-# fi
+# sing-box: pin PKG_VERSION to upstream v1.14.7 (re-enabled 12-05, owner approved;
+# feeds/packages still pins 1.14.3,
+# which lacks the X25519MLKEM768 REALITY fix; v1.14.5+ includes it — #4520)
+SB_DIR="$(find feeds -maxdepth 5 -type d -path '*/net/sing-box' | head -n1)"
+if [ -n "$SB_DIR" ] && [ -f "$SB_DIR/Makefile" ]; then
+  sed -i \
+    -e "s|^PKG_VERSION:=.*|PKG_VERSION:=1.14.7|" \
+    -e "s|^PKG_RELEASE:=.*|PKG_RELEASE:=1|" \
+    -e "s|^PKG_HASH:=.*|PKG_HASH:=f8f226d3facdb90f93e6b1d5a134e5cdb495a201e92a35a5e30386c4eadd12be|" \
+    "$SB_DIR/Makefile"
+  grep -q "^PKG_VERSION:=1.14.7" "$SB_DIR/Makefile" || { echo "::error::sing-box version pin failed"; exit 1; }
+  echo "sing-box pinned to upstream v1.14.7 (includes the X25519MLKEM768 REALITY fix)"
+else
+  echo "::error::feeds/packages/net/sing-box not found"
+  exit 1
+fi
