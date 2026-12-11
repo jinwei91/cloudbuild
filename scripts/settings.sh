@@ -28,10 +28,7 @@ find ./feeds/luci/collections/ -type f -name "Makefile" -exec sed -i "s/luci-the
 DTS_PATH="./target/linux/qualcommax/dts/"
 find $DTS_PATH -type f ! -iname '*nowifi*' -exec sed -i 's/ipq\(6018\|8074\).dtsi/ipq\1-nowifi.dtsi/g' {} +
 
-# sing-box: pin PKG_VERSION to upstream v1.14.8 (bumped 12-09 from v1.14.7, owner approved;
-# v1.14.8 adds TLS-HRR fragmentation fix + UDP/tproxy batching improvements;
-# feeds/packages still pins 1.14.3,
-# which lacks the X25519MLKEM768 REALITY fix; v1.14.5+ includes it — #4520)
+# sing-box: pin to upstream v1.14.8 (feeds still on 1.14.3, lacks the X25519MLKEM768 REALITY fix — #4520)
 SB_DIR="$(find feeds -maxdepth 5 -type d -path '*/net/sing-box' | head -n1)"
 if [ -n "$SB_DIR" ] && [ -f "$SB_DIR/Makefile" ]; then
   sed -i \
