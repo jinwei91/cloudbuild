@@ -42,6 +42,7 @@ CONFIG_PACKAGE_kmod-nft-xfrm=y
 CONFIG_PACKAGE_kmod-qca-nss-drv-wifi-meshmgr=n
 
 # Network Support
+CONFIG_PACKAGE_kmod-tcp-bbr=y
 CONFIG_PACKAGE_kmod-tls=y
 
 # USB Support
@@ -90,6 +91,9 @@ CONFIG_PACKAGE_luci-theme-argon=y
 CONFIG_PACKAGE_luci-proto-relay=y
 
 ## Network
+# Tools
+CONFIG_PACKAGE_ethtool-full=y
+
 # WirelessAPD
 CONFIG_PACKAGE_wpad-openssl=n
 CONFIG_PACKAGE_hostapd-common=n
