@@ -18,7 +18,7 @@ jobs:
         uses: Mattraks/delete-workflow-runs@v2.1.0
         with:
           token: ${{ secrets.GITHUB_TOKEN }}
-          retain_days: 5
+          retain_days: 7
           keep_minimum_runs: 0
 
       - name: Delete Artifacts Older Than 5 Days
