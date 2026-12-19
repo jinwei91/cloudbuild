@@ -15,7 +15,7 @@ jobs:
     timeout-minutes: 10
     steps:
       - name: Delete Workflow Runs
-        uses: Mattraks/delete-workflow-runs@v2.1.0
+        uses: Mattraks/delete-workflow-runs@v2.1.1
         with:
           token: ${{ secrets.GITHUB_TOKEN }}
           retain_days: 7
