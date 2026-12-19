@@ -28,7 +28,7 @@ find ./feeds/luci/collections/ -type f -name "Makefile" -exec sed -i "s/luci-the
 DTS_PATH="./target/linux/qualcommax/dts/"
 find $DTS_PATH -type f ! -iname '*nowifi*' -exec sed -i 's/ipq\(6018\|8074\).dtsi/ipq\1-nowifi.dtsi/g' {} +
 
-# sing-box: pin to upstream v1.14.10 (feeds ships 1.14.9; v1.14.10 adds newer transport/TUN/WireGuard fixes)
+# sing-box: pin to upstream v1.14.10
 SB_DIR="$(find feeds -maxdepth 5 -type d -path '*/net/sing-box' | head -n1)"
 if [ -n "$SB_DIR" ] && [ -f "$SB_DIR/Makefile" ]; then
   sed -i \
