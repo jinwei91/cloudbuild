@@ -14,16 +14,12 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
-      - name: Delete Old Workflow Runs (keep newest 3 per workflow)
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: |
-          set -euo pipefail
-          ids=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs?per_page=100"             --jq '.workflow_runs | sort_by(.created_at) | reverse | group_by(.workflow_id) | .[] | .[3:] | .[] | .id')
-          for id in $ids; do
-            echo "Delete workflow run: $id"
-            gh api -X DELETE "repos/$GITHUB_REPOSITORY/actions/runs/$id"
-          done
+      - name: Delete Workflow Runs
+        uses: Mattraks/delete-workflow-runs@v2.1.0
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+          retain_days: 5
+          keep_minimum_runs: 0
 
       - name: Delete Artifacts Older Than 5 Days
         env:
