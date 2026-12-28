@@ -28,3 +28,14 @@ find ./feeds/luci/collections/ -type f -name "Makefile" -exec sed -i "s/luci-the
 DTS_PATH="./target/linux/qualcommax/dts/"
 find $DTS_PATH -type f ! -iname '*nowifi*' -exec sed -i 's/ipq\(6018\|8074\).dtsi/ipq\1-nowifi.dtsi/g' {} +
 
+
+# Fix luci-app-homeproxy client page TypeError (hosts.getIPHints is not a function)
+# Upstream bug: client.js unwraps the raw hosts map instead of keeping the Hosts instance.
+# No-op once upstream fixes it; remove this block after the fix lands.
+HP_CLIENT=$(find feeds/luci -path '*/luci-app-homeproxy/htdocs/luci-static/resources/view/homeproxy/client.js' | head -1)
+if [ -n "$HP_CLIENT" ]; then
+	sed -i 's/hosts = data\[2\]?\.hosts;/hosts = data[2];/' "$HP_CLIENT"
+	grep -q 'hosts = data\[2\];' "$HP_CLIENT" || { echo "::error::homeproxy client.js patch failed"; exit 1; }
+else
+	echo "::warning::luci-app-homeproxy client.js not found - patch skipped"
+fi
