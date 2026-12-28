@@ -29,9 +29,7 @@ DTS_PATH="./target/linux/qualcommax/dts/"
 find $DTS_PATH -type f ! -iname '*nowifi*' -exec sed -i 's/ipq\(6018\|8074\).dtsi/ipq\1-nowifi.dtsi/g' {} +
 
 
-# Fix luci-app-homeproxy client page TypeError (hosts.getIPHints is not a function)
-# Upstream bug: client.js unwraps the raw hosts map instead of keeping the Hosts instance.
-# No-op once upstream fixes it; remove this block after the fix lands.
+# homeproxy: fix hosts.getIPHints TypeError (client.js:88 raw map vs Hosts instance; no-op once upstream fixes)
 HP_CLIENT=$(find feeds/luci -path '*/luci-app-homeproxy/htdocs/luci-static/resources/view/homeproxy/client.js' | head -1)
 if [ -n "$HP_CLIENT" ]; then
 	sed -i 's/hosts = data\[2\]?\.hosts;/hosts = data[2];/' "$HP_CLIENT"
